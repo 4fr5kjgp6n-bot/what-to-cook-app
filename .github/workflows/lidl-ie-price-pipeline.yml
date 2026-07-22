@@ -1,0 +1,49 @@
+name: Lidl Ireland price pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      fetch_live:
+        description: Fetch the three configured public Lidl category pages
+        required: true
+        type: boolean
+        default: false
+      max_products:
+        description: Product ceiling (the code also enforces an absolute limit of 100)
+        required: true
+        type: number
+        default: 36
+
+concurrency:
+  group: lidl-ie-price-pipeline
+  cancel-in-progress: false
+
+jobs:
+  test-and-fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+      - name: Run parser and safety tests
+        run: PYTHONPATH=. python -m unittest discover -s tests -v
+      - name: Run bounded live pipeline
+        if: ${{ inputs.fetch_live }}
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: >-
+          PYTHONPATH=. python -m scripts.retailers.lidl_ie.run
+          --batch-key "github-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          --max-products "${{ inputs.max_products }}"
+      - name: Upload redacted quality report
+        if: ${{ inputs.fetch_live && always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lidl-ie-quality-report-${{ github.run_id }}
+          path: data/retail/lidl_ie/raw/*/quality-report.md
+          if-no-files-found: warn
+          retention-days: 14

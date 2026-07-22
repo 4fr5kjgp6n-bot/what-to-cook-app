@@ -9,6 +9,8 @@
 - 公开目录只读，导入只能通过后端数据库连接或已连接的 Supabase 管理工具执行。
 - 没有图片、价格或大型训练语料。
 
+Lidl Ireland 第一版价格采集与人工审核流程见 [docs/lidl-price-pipeline.md](docs/lidl-price-pipeline.md)，首批结果见 [docs/lidl-price-quality-report.md](docs/lidl-price-quality-report.md)。该流程只访问三个公开食品分类，默认不定时运行，不自动批准价格或食材匹配。
+
 详细结果见 [数据质量报告](docs/data-quality-report.md)。
 
 ## 目录

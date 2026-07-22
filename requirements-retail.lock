@@ -1,0 +1,2 @@
+# Lidl Ireland pipeline runtime dependencies: Python 3.11 standard library only.
+# PostgreSQL loading uses the system psql client and SUPABASE_DB_URL.

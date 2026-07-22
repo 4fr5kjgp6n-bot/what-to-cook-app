@@ -1,0 +1,1 @@
+"""Lidl Ireland collector tests."""
