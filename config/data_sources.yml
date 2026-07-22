@@ -1,0 +1,14 @@
+{
+  "HowToCook": {
+    "repository_url": "https://github.com/Anduin2017/HowToCook",
+    "license_name": "Unlicense",
+    "license_status": "verified",
+    "notes": "Primary recipe source. Markdown only; images are intentionally excluded."
+  },
+  "Counterfactual Recipe Generation": {
+    "repository_url": "https://github.com/xxxiaol/counterfactual-recipe-generation",
+    "license_name": null,
+    "license_status": "unknown",
+    "notes": "Non-commercial test use only for this phase. No explicit upstream LICENSE was found; commercial reuse requires separate review."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "aliases": [
+    {"alias": "西红柿", "canonical": "番茄", "confidence": 1.0, "needs_review": false},
+    {"alias": "马铃薯", "canonical": "土豆", "confidence": 1.0, "needs_review": false},
+    {"alias": "猪五花", "canonical": "五花肉", "confidence": 1.0, "needs_review": false},
+    {"alias": "生抽酱油", "canonical": "生抽", "confidence": 1.0, "needs_review": false},
+    {"alias": "老抽酱油", "canonical": "老抽", "confidence": 1.0, "needs_review": false}
+  ],
+  "protected_distinctions": [
+    ["酱油", "生抽", "老抽"],
+    ["辣椒", "青椒", "红椒", "小米辣"],
+    ["猪肉", "五花肉", "里脊肉", "肉末", "猪瘦肉"],
+    ["油", "食用油", "花生油", "玉米油", "橄榄油", "芝麻油"]
+  ]
+}
