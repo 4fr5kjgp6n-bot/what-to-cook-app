@@ -4,9 +4,10 @@
 
 ## 当前状态
 
-- Supabase 测试项目已部署 7 个 migration。
+- Supabase 测试项目已部署菜谱目录、审核、用户数据和推荐 migration。
 - 已导入 369 道 HowToCook 菜谱和 2 道质量合格的 Counterfactual 样本菜谱。
 - 公开目录只读，导入只能通过后端数据库连接或已连接的 Supabase 管理工具执行。
+- 现有菜谱全部保持 `review`；只有人工审核后才能进入 `published`。
 - 没有图片、价格或大型训练语料。
 
 详细结果见 [数据质量报告](docs/data-quality-report.md)。
@@ -19,6 +20,7 @@
 - `scripts/deduplicate.py`：完全重复去除和疑似重复候选
 - `scripts/import_supabase.py`：可重复 PostgreSQL 导入入口
 - `config/`：别名、单位、基础调料、分类、停用词和数量规则
+- `admin/`：仅供授权审核员使用的内部审核页面
 - `tests/`：标准库 `unittest` 测试
 - `docs/`：模型、来源、质量规则和示例查询
 
@@ -82,6 +84,21 @@ select * from public.recipe_missing_ingredients(
 ```
 
 更多示例见 [example-queries.sql](docs/example-queries.sql)。
+
+第一版 App RPC 见 [app-api.md](docs/app-api.md)，内部审核步骤见 [review-workflow.md](docs/review-workflow.md)。
+
+## 内部审核页面
+
+页面只使用 Supabase URL 和 publishable key，管理员身份由 `app_private.admin_users` 决定：
+
+```bash
+cd admin
+cp .env.example .env
+npm install
+npm run dev
+```
+
+不要在 `.env` 或浏览器代码中放置数据库密码、secret key 或 service role key。构建和页面测试分别运行 `npm run build`、`npm run test:run`。
 
 ## 许可提醒
 
