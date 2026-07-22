@@ -1,0 +1,10 @@
+dishes/meat_dish/回锅肉/回锅肉.md
+dishes/meat_dish/辣椒炒肉.md
+dishes/vegetable_dish/西红柿炒鸡蛋.md
+dishes/meat_dish/红烧肉/简易红烧肉.md
+dishes/vegetable_dish/酸辣土豆丝.md
+dishes/meat_dish/宫保鸡丁/宫保鸡丁.md
+dishes/meat_dish/可乐鸡翅.md
+dishes/meat_dish/麻婆豆腐/麻婆豆腐.md
+dishes/soup/西红柿鸡蛋汤.md
+dishes/staple/蛋炒饭.md
