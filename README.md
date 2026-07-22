@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-- Supabase 测试项目已部署 7 个 migration。
+- Supabase 测试项目已部署菜谱目录和审核 migration。
 - 已导入 369 道 HowToCook 菜谱和 2 道质量合格的 Counterfactual 样本菜谱。
 - 公开目录只读，导入只能通过后端数据库连接或已连接的 Supabase 管理工具执行。
 - 没有图片、价格或大型训练语料。
@@ -21,6 +21,7 @@
 - `config/`：别名、单位、基础调料、分类、停用词和数量规则
 - `tests/`：标准库 `unittest` 测试
 - `docs/`：模型、来源、质量规则和示例查询
+- `admin/`：React + TypeScript 内部菜谱审核后台
 
 ## 运行
 
@@ -82,6 +83,16 @@ select * from public.recipe_missing_ingredients(
 ```
 
 更多示例见 [example-queries.sql](docs/example-queries.sql)。
+
+## 内部审核后台
+
+```bash
+cp admin/.env.example admin/.env
+npm --prefix admin install
+npm --prefix admin run dev
+```
+
+只可配置 publishable key，禁止使用 `service_role`。管理员配置、审核流程和部署方法见 [审核后台文档](docs/review-admin.md)。
 
 ## 许可提醒
 

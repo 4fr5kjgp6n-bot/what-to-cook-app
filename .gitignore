@@ -1,5 +1,8 @@
 .env
 .venv/
+node_modules/
+admin/dist/
+*.tsbuildinfo
 __pycache__/
 .pytest_cache/
 *.pyc
