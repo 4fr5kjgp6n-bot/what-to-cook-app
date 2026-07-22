@@ -38,3 +38,20 @@ join public.ingredients ib on ib.id = c.ingredient_b_id
 where ia.name_normalized = public.normalize_zh_name('猪肉')
    or ib.name_normalized = public.normalize_zh_name('猪肉')
 order by shared_recipe_count desc;
+
+-- 8. 首页已发布菜谱
+select * from public.get_published_recipes(20, 0);
+
+-- 9. 精确与同类食材匹配
+select m.*, i.name_zh as matched_name
+from public.resolve_ingredient_matches(array['猪肉']) m
+join public.ingredients i on i.id = m.matched_ingredient_id
+order by m.match_strength desc;
+
+-- 10. 当前用户冰箱、厨具和收藏
+select * from public.my_ingredients();
+select * from public.my_kitchen_tools();
+select * from public.my_favorite_recipes();
+
+-- 11. 成本估算占位
+select * from public.estimate_recipe_cost('recipe-uuid', 'IE');
