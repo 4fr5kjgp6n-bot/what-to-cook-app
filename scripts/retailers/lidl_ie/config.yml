@@ -1,0 +1,32 @@
+{
+  "retailer_code": "lidl_ie",
+  "country_code": "IE",
+  "parser_version": "0.2.0",
+  "user_agent": "WhatToCookPriceResearch/0.1 (+https://github.com/4fr5kjgp6n-bot/what-to-cook-app; contact: GitHub issues)",
+  "request_delay_seconds": 3,
+  "timeout_seconds": 20,
+  "max_retries": 2,
+  "max_pages": 3,
+  "max_products": 100,
+  "categories": [
+    {
+      "name": "Fruit & veg",
+      "url": "https://www.lidl.ie/h/fresh-fruit-vegetables/h10071012"
+    },
+    {
+      "name": "Meat & Poultry",
+      "url": "https://www.lidl.ie/h/meat-poultry/h10095752"
+    },
+    {
+      "name": "Cheese, Dairy & Eggs",
+      "url": "https://www.lidl.ie/h/cheese-dairy-eggs/h10095761"
+    }
+  ],
+  "stop_http_statuses": [403, 429],
+  "captcha_markers": [
+    "captcha",
+    "verify you are human",
+    "access denied",
+    "unusual traffic"
+  ]
+}

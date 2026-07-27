@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>留子菜谱 · Lidl 价格审核</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">留子菜谱 · 内部工具</p>
+      <h1>Lidl Ireland 价格审核</h1>
+      <p>只有人工批准的匹配与价格才会进入 App 最新价格视图。</p>
+    </div>
+    <button id="sign-out" class="secondary" hidden>退出</button>
+  </header>
+
+  <main>
+    <section id="login-panel" class="card login-grid">
+      <label>Supabase URL<input id="supabase-url" type="url" placeholder="https://PROJECT.supabase.co"></label>
+      <label>Publishable / anon key<input id="publishable-key" type="password" autocomplete="off"></label>
+      <label>管理员邮箱<input id="email" type="email" autocomplete="username"></label>
+      <label>密码<input id="password" type="password" autocomplete="current-password"></label>
+      <button id="sign-in">登录审核后台</button>
+      <p class="hint">页面不会要求或保存 service_role key。权限来自服务器端 app_metadata 或管理员表。</p>
+    </section>
+
+    <section id="review-panel" hidden>
+      <div class="toolbar card">
+        <label>状态
+          <select id="status-filter">
+            <option value="needs_review">待审核</option>
+            <option value="matched">已匹配</option>
+            <option value="suggested">有建议匹配</option>
+            <option value="unmatched">未匹配</option>
+            <option value="parse_error">解析失败</option>
+            <option value="package_error">包装规格异常</option>
+            <option value="price_error">价格异常</option>
+            <option value="promotion">促销</option>
+            <option value="lidl_plus">Lidl Plus</option>
+            <option value="all">全部</option>
+          </select>
+        </label>
+        <button id="refresh" class="secondary">刷新</button>
+        <span id="summary"></span>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="table-wrap card">
+        <table>
+          <thead><tr>
+            <th>商品</th><th>包装</th><th>价格</th><th>促销</th>
+            <th>建议食材</th><th>状态</th><th>操作</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="review-dialog">
+    <form id="review-form" method="dialog">
+      <div class="dialog-title">
+        <div><p class="eyebrow">单条审核</p><h2 id="dialog-product"></h2></div>
+        <button value="cancel" class="icon secondary" aria-label="关闭">×</button>
+      </div>
+      <input id="candidate-id" type="hidden">
+      <label>标准食材
+        <input id="ingredient-name" list="ingredient-options" placeholder="输入中文食材名">
+        <datalist id="ingredient-options"></datalist>
+      </label>
+      <div class="form-grid">
+        <label>包装数量<input id="package-quantity" inputmode="decimal"></label>
+        <label>包装单位<select id="package-unit"><option></option><option>g</option><option>kg</option><option>ml</option><option>l</option><option>each</option><option>pack</option></select></label>
+        <label>包装件数<input id="package-count" inputmode="numeric"></label>
+        <label>普通价格 (€)<input id="regular-price" inputmode="decimal"></label>
+        <label>促销价格 (€)<input id="sale-price" inputmode="decimal"></label>
+        <label>单位价格<input id="unit-price" inputmode="decimal"></label>
+        <label>单位价格基准<select id="unit-price-unit"><option></option><option>kg</option><option>l</option><option>each</option></select></label>
+      </div>
+      <label>审核备注<textarea id="notes" rows="3"></textarea></label>
+      <p id="dialog-warning" class="warning"></p>
+      <div class="dialog-actions">
+        <button id="approve" value="approve">批准匹配与价格</button>
+        <button id="unmatched" value="unmatched" class="secondary">标记无法匹配</button>
+        <button id="reject" value="reject" class="danger">拒绝价格</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="app.js" defer></script>
+</body>
+</html>

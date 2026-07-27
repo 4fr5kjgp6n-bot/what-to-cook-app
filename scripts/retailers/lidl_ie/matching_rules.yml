@@ -1,0 +1,31 @@
+{
+  "excluded_terms": [
+    "flavour", "flavored", "flavoured", "sauce", "soup", "crisps",
+    "pizza", "ready meal", "sandwich", "wrap", "seasoning", "stock",
+    "cat food", "dog food", "dessert", "chocolate", "burger", "sausage",
+    "meatball", "nugget", "breaded", "bucket"
+  ],
+  "rules": [
+    {"pattern": "\\bchicken breast(?: fillets?)?\\b", "ingredient_name_zh": "鸡胸肉", "match_type": "exact", "confidence": 0.98},
+    {"pattern": "\\bchicken\\b", "ingredient_name_zh": "鸡肉", "match_type": "possible", "confidence": 0.78},
+    {"pattern": "\\b(?:beef mince|minced beef|mince beef)\\b", "ingredient_name_zh": "牛肉末", "match_type": "exact", "confidence": 0.96},
+    {"pattern": "\\bbeef\\b", "ingredient_name_zh": "牛肉", "match_type": "specific_to_parent", "confidence": 0.82},
+    {"pattern": "\\b(?:pork mince|minced pork)\\b", "ingredient_name_zh": "猪肉末", "match_type": "exact", "confidence": 0.96},
+    {"pattern": "\\bpork\\b", "ingredient_name_zh": "猪肉", "match_type": "specific_to_parent", "confidence": 0.80},
+    {"pattern": "\\blamb\\b", "ingredient_name_zh": "羊肉", "match_type": "specific_to_parent", "confidence": 0.82},
+    {"pattern": "\\beggs?\\b", "ingredient_name_zh": "鸡蛋", "match_type": "possible", "confidence": 0.88},
+    {"pattern": "\\bmilk\\b", "ingredient_name_zh": "牛奶", "match_type": "possible", "confidence": 0.86},
+    {"pattern": "\\bcheese\\b", "ingredient_name_zh": "奶酪", "match_type": "possible", "confidence": 0.78},
+    {"pattern": "\\bpotatoes?\\b", "ingredient_name_zh": "土豆", "match_type": "exact", "confidence": 0.96},
+    {"pattern": "\\btomatoes?\\b", "ingredient_name_zh": "番茄", "match_type": "exact", "confidence": 0.96},
+    {"pattern": "\\bonions?\\b", "ingredient_name_zh": "洋葱", "match_type": "exact", "confidence": 0.96},
+    {"pattern": "\\bgarlic\\b", "ingredient_name_zh": "大蒜", "match_type": "exact", "confidence": 0.96},
+    {"pattern": "\\bbroccoli\\b", "ingredient_name_zh": "西兰花", "match_type": "exact", "confidence": 0.98},
+    {"pattern": "\\bcarrots?\\b", "ingredient_name_zh": "胡萝卜", "match_type": "exact", "confidence": 0.98},
+    {"pattern": "\\bmushrooms?\\b", "ingredient_name_zh": "蘑菇", "match_type": "possible", "confidence": 0.90},
+    {"pattern": "\\bspinach\\b", "ingredient_name_zh": "菠菜", "match_type": "exact", "confidence": 0.98},
+    {"pattern": "\\bcucumbers?\\b", "ingredient_name_zh": "黄瓜", "match_type": "exact", "confidence": 0.98},
+    {"pattern": "\\blettuce\\b", "ingredient_name_zh": "生菜", "match_type": "possible", "confidence": 0.90},
+    {"pattern": "\\b(?:bell peppers?|sweet peppers?)\\b", "ingredient_name_zh": "青椒", "match_type": "possible", "confidence": 0.88}
+  ]
+}
