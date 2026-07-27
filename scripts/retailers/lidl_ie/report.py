@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 from pathlib import Path
 
 from scripts.retailers.lidl_ie.common import read_jsonl
@@ -13,12 +14,9 @@ def create_report(batch_dir: Path, output: Path | None = None) -> Path:
     candidates = [candidate for record in records for candidate in record["candidates"]]
     promotions = [candidate for candidate in candidates if candidate.get("promotion_type")]
     suggested = [record for record in records if record.get("suggested_match")]
-    needs_review = [
-        candidate for candidate in candidates
-        if candidate.get("parse_flags") or not next(
-            (record.get("suggested_match") for record in records if candidate in record["candidates"]), None
-        )
-    ]
+    # Automated matches are suggestions only, so every newly collected price
+    # candidate requires a reviewer even when parsing has no warning flags.
+    needs_review = candidates
     lines = [
         "# Lidl Ireland 小样本数据质量报告",
         "",
@@ -43,7 +41,9 @@ def create_report(batch_dir: Path, output: Path | None = None) -> Path:
         "| 原始商品名 | 原始价格 | 解析价格 | 包装 | 建议食材 | 状态 | 来源 |",
         "|---|---:|---:|---|---|---|---|",
     ]
-    for record in records[:20]:
+    sample_size = min(20, len(records))
+    sample = random.Random(manifest["batch_key"]).sample(records, sample_size)
+    for record in sample:
         candidate = next((item for item in record["candidates"] if not item["is_lidl_plus"]), None)
         candidate = candidate or (record["candidates"][0] if record["candidates"] else {})
         suggestion = record.get("suggested_match") or {}

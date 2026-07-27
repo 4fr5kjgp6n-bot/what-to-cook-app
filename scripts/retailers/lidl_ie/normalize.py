@@ -22,11 +22,16 @@ UNIT_PRICE = re.compile(r"(?i)(?:€\s*)?(\d+(?:[.,]\d+)?)\s*(?:/|per\s+|=\s*)(k
 PACKAGE_MULTI = re.compile(r"(?i)^\s*(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(kg|g|l|ml)\s*$")
 PACKAGE_SINGLE = re.compile(r"(?i)^\s*(\d+(?:[.,]\d+)?)\s*(kg|g|l|ml)\s*$")
 PACKAGE_COUNT = re.compile(r"(?i)^\s*(\d+)\s*(?:pack|pk|pieces?|pcs?)\s*$")
+PACKAGE_PRICE_BASIS = re.compile(r"(?i)^\s*price\s+per\s+(kg|l)\s*$")
 
 
 def as_decimal(value: Any) -> Decimal | None:
     if value in (None, "", 0, 0.0):
         return None
+    if isinstance(value, str):
+        money = MONEY.search(html.unescape(value))
+        if money:
+            value = money.group(1)
     try:
         number = Decimal(str(value).replace(",", "."))
     except (InvalidOperation, ValueError):
@@ -72,6 +77,10 @@ def parse_package(text: str | None) -> dict[str, Any]:
     match = PACKAGE_COUNT.fullmatch(cleaned)
     if match:
         result.update(quantity="1", unit="each", count=int(match.group(1)))
+        return result
+    match = PACKAGE_PRICE_BASIS.fullmatch(cleaned)
+    if match:
+        result.update(quantity="1", unit=match.group(1).lower(), count=1)
         return result
     if cleaned.casefold() == "each":
         result.update(quantity="1", unit="each", count=1)
@@ -152,9 +161,13 @@ def make_candidate(
             effective, package["quantity"], package["unit"], package["count"]
         )
     multi = MULTI_BUY.search(promotion or "")
+    package_basis = PACKAGE_PRICE_BASIS.fullmatch(html.unescape(package_text or "").strip())
     if multi:
         promotion_type = "multi_buy"
         price_basis = "multi_buy"
+    elif package_basis:
+        promotion_type = "lidl_plus" if is_lidl_plus else ("sale" if sale else None)
+        price_basis = package_basis.group(1).lower()
     elif is_lidl_plus:
         promotion_type = "lidl_plus"
         price_basis = "each" if package["unit"] == "each" else "package"

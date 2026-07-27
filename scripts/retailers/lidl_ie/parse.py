@@ -57,7 +57,10 @@ def minimize_product(product: dict[str, Any]) -> dict[str, Any]:
 
 def parse_batch(batch_dir: Path, output: Path | None = None, max_products: int | None = None) -> Path:
     config = load_json_config()
-    max_products = min(max_products or config["max_products"], config["max_products"])
+    requested_products = config["max_products"] if max_products is None else max_products
+    if requested_products <= 0:
+        raise ValueError("max_products must be greater than zero")
+    max_products = min(requested_products, config["max_products"])
     manifest_path = batch_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     records: list[dict[str, Any]] = []

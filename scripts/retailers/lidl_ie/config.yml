@@ -1,7 +1,7 @@
 {
   "retailer_code": "lidl_ie",
   "country_code": "IE",
-  "parser_version": "0.1.0",
+  "parser_version": "0.2.0",
   "user_agent": "WhatToCookPriceResearch/0.1 (+https://github.com/4fr5kjgp6n-bot/what-to-cook-app; contact: GitHub issues)",
   "request_delay_seconds": 3,
   "timeout_seconds": 20,

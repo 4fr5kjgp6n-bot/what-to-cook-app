@@ -66,9 +66,12 @@
     return rows.filter((row) => {
       if (filter === "all") return true;
       if (filter === "needs_review") return row.review_status === "needs_review";
+      if (filter === "matched") return row.match_status === "approved";
       if (filter === "suggested") return row.match_status === "suggested";
       if (filter === "unmatched") return !row.suggested_ingredient_id;
-      if (filter === "parse_error") return (row.parse_flags || []).length > 0;
+      if (filter === "parse_error") return (row.parse_flags || []).some((flag) => flag.includes("unparsed"));
+      if (filter === "package_error") return (row.parse_flags || []).some((flag) => flag.startsWith("package_"));
+      if (filter === "price_error") return (row.parse_flags || []).some((flag) => flag.includes("price_") || flag === "sale_above_regular");
       if (filter === "promotion") return Boolean(row.promotion_type);
       if (filter === "lidl_plus") return row.is_lidl_plus;
       return true;
@@ -89,7 +92,8 @@
         <td><span class="pill status-pill"></span></td>
         <td><button class="review">审核</button></td>`;
       tr.querySelector(".product-name").textContent = row.product_name_raw;
-      tr.querySelector(".parsed").textContent = row.product_name;
+      const observed = row.observed_at ? new Date(row.observed_at).toLocaleString("zh-CN", { timeZone: "Europe/Dublin" }) : "—";
+      tr.querySelector(".parsed").textContent = `${row.product_name} · 抓取 ${observed}`;
       const source = tr.querySelector("a"); source.href = row.source_url;
       tr.querySelector(".package").textContent = row.package_text || `${text(row.package_count)} × ${text(row.package_quantity)} ${text(row.package_unit)}`;
       tr.querySelector(".flags").textContent = (row.parse_flags || []).join(" · ");

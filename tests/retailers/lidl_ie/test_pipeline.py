@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 import shutil
 import tempfile
@@ -8,15 +9,19 @@ from pathlib import Path
 from unittest import mock
 from urllib import error
 
-from scripts.retailers.lidl_ie.fetch import SourceBlocked, fetch_text
+from scripts.retailers.lidl_ie.fetch import FetchFailure, SourceBlocked, fetch_text
 from scripts.retailers.lidl_ie.normalize import (
+    as_decimal,
     build_candidates,
+    decimal_text,
     normalize_file,
     parse_package,
+    parse_unit_price,
     suggest_match,
 )
 from scripts.retailers.lidl_ie.parse import extract_nuxt_json, parse_batch
 from scripts.retailers.lidl_ie.common import decode_nuxt_payload, find_product_objects, read_jsonl
+from scripts.retailers.lidl_ie.run import positive_product_limit
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -91,11 +96,31 @@ class LidlPipelineTests(unittest.TestCase):
             "6 × 330ml": ("330", "ml", 6),
             "2 x 250g": ("250", "g", 2),
             "each": ("1", "each", 1),
+            "price per kg": ("1", "kg", 1),
         }
         for value, expected in cases.items():
             parsed = parse_package(value)
             self.assertEqual(expected, (parsed["quantity"], parsed["unit"], parsed["count"]))
             self.assertEqual([], parsed["flags"])
+
+    def test_text_price_formats(self) -> None:
+        self.assertEqual("2.49", decimal_text(as_decimal("€2.49")))
+        self.assertEqual("2.49", decimal_text(as_decimal("€2.49 each")))
+        self.assertEqual(("4.99", "kg"), parse_unit_price("€4.99/kg"))
+        candidate = build_candidates({
+            "price": {
+                "price": "€4.99",
+                "packaging": {"text": "price per kg"},
+            },
+        })[0]
+        self.assertEqual("kg", candidate["price_basis"])
+        self.assertEqual("4.99", candidate["unit_price"])
+
+    def test_non_positive_product_limit_is_rejected(self) -> None:
+        with self.assertRaises(argparse.ArgumentTypeError):
+            positive_product_limit("0")
+        with self.assertRaises(ValueError):
+            parse_batch(Path("."), max_products=0)
 
     def test_regular_sale_and_lidl_plus_are_separate(self) -> None:
         meat = find_product_objects(decode_nuxt_payload(extract_nuxt_json(
@@ -148,6 +173,24 @@ class LidlPipelineTests(unittest.TestCase):
                 with self.assertRaises(SourceBlocked):
                     fetch_text("https://www.lidl.ie/test", config)
                 self.assertEqual(1, opener.call_count)
+
+    def test_retry_failure_preserves_status_and_attempt_count(self) -> None:
+        config = {
+            "max_retries": 2,
+            "user_agent": "test",
+            "timeout_seconds": 1,
+            "stop_http_statuses": [403, 429],
+            "captcha_markers": ["captcha"],
+        }
+        with mock.patch(
+            "scripts.retailers.lidl_ie.fetch._request_once",
+            return_value=("server error", 500),
+        ) as opener, mock.patch("scripts.retailers.lidl_ie.fetch.time.sleep"):
+            with self.assertRaises(FetchFailure) as raised:
+                fetch_text("https://www.lidl.ie/test", config)
+        self.assertEqual(500, raised.exception.http_status)
+        self.assertEqual(3, raised.exception.attempt_count)
+        self.assertEqual(3, opener.call_count)
 
     def test_captcha_marker_stops(self) -> None:
         config = {

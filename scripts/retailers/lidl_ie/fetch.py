@@ -13,7 +13,20 @@ from urllib import error, request, robotparser
 from scripts.retailers.lidl_ie.common import DEFAULT_DATA_DIR, canonical_hash, load_json_config, utc_now
 
 
-class SourceBlocked(RuntimeError):
+class FetchFailure(RuntimeError):
+    def __init__(
+        self,
+        message: str,
+        *,
+        http_status: int | None = None,
+        attempt_count: int = 1,
+    ) -> None:
+        super().__init__(message)
+        self.http_status = http_status
+        self.attempt_count = attempt_count
+
+
+class SourceBlocked(FetchFailure):
     pass
 
 
@@ -24,7 +37,8 @@ def _request_once(url: str, config: dict) -> tuple[str, int]:
             [
                 "curl", "--silent", "--show-error", "--location",
                 "--max-redirs", "3", "--max-time", str(config["timeout_seconds"]),
-                "--proto", "=https", "--tlsv1.2", "--compressed",
+                "--proto", "=https", "--proto-redir", "=https",
+                "--tlsv1.2", "--compressed",
                 "--user-agent", config["user_agent"],
                 "--header", "Accept: text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5",
                 "--header", "Accept-Language: en-IE,en;q=0.9",
@@ -59,24 +73,60 @@ def fetch_text(url: str, config: dict, *, retries: int | None = None) -> tuple[s
         try:
             body, status = _request_once(url, config)
             if status in config["stop_http_statuses"]:
-                raise SourceBlocked(f"source returned HTTP {status}")
+                raise SourceBlocked(
+                    f"source returned HTTP {status}",
+                    http_status=status,
+                    attempt_count=attempt,
+                )
             if status >= 400:
-                raise error.HTTPError(url, status, f"HTTP {status}", {}, None)
+                if attempt > max_retries:
+                    raise FetchFailure(
+                        f"source returned HTTP {status}",
+                        http_status=status,
+                        attempt_count=attempt,
+                    )
+                time.sleep(2 ** (attempt - 1))
+                continue
             lowered = body.casefold()
             marker = next((item for item in config["captcha_markers"] if item in lowered), None)
             if marker:
-                raise SourceBlocked(f"source returned blocking marker: {marker}")
+                raise SourceBlocked(
+                    f"source returned blocking marker: {marker}",
+                    http_status=status,
+                    attempt_count=attempt,
+                )
             return body, status, attempt
         except error.HTTPError as exc:
             if exc.code in config["stop_http_statuses"]:
-                raise SourceBlocked(f"source returned HTTP {exc.code}") from exc
+                raise SourceBlocked(
+                    f"source returned HTTP {exc.code}",
+                    http_status=exc.code,
+                    attempt_count=attempt,
+                ) from exc
             if attempt > max_retries:
-                raise
-        except error.URLError:
+                raise FetchFailure(
+                    f"source returned HTTP {exc.code}",
+                    http_status=exc.code,
+                    attempt_count=attempt,
+                ) from exc
+        except error.URLError as exc:
             if attempt > max_retries:
-                raise
+                raise FetchFailure(
+                    str(exc.reason),
+                    attempt_count=attempt,
+                ) from exc
         time.sleep(2 ** (attempt - 1))
     raise RuntimeError("unreachable retry state")
+
+
+def error_record(source_url: str, exc: Exception) -> dict:
+    return {
+        "source_url": source_url,
+        "http_status": getattr(exc, "http_status", None),
+        "error_type": type(exc).__name__,
+        "error_message": str(exc),
+        "attempt_count": getattr(exc, "attempt_count", 1),
+    }
 
 
 def run(output_root: Path = DEFAULT_DATA_DIR / "raw", batch_key: str | None = None) -> Path:
@@ -121,23 +171,22 @@ def run(output_root: Path = DEFAULT_DATA_DIR / "raw", batch_key: str | None = No
             "denied_target_urls": denied,
         }
         if denied:
-            raise SourceBlocked("robots.txt disallows one or more configured category pages")
+            raise SourceBlocked(
+                "robots.txt disallows one or more configured category pages",
+                http_status=robots_status,
+                attempt_count=robots_attempts,
+            )
     except Exception as exc:
         manifest["status"] = "blocked" if isinstance(exc, SourceBlocked) else "failed"
-        manifest["errors"].append({
-            "source_url": robots_url,
-            "http_status": None,
-            "error_type": type(exc).__name__,
-            "error_message": str(exc),
-            "attempt_count": 1,
-        })
+        manifest["errors"].append(error_record(robots_url, exc))
         manifest["completed_at"] = utc_now()
         (batch_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         raise
 
     for index, category in enumerate(categories):
-        if index:
-            time.sleep(config["request_delay_seconds"])
+        # The robots request also counts: keep the configured gap before every
+        # category request, including the first one.
+        time.sleep(config["request_delay_seconds"])
         manifest["pages_requested"] += 1
         try:
             body, status, attempts = fetch_text(category["url"], config)
@@ -155,13 +204,7 @@ def run(output_root: Path = DEFAULT_DATA_DIR / "raw", batch_key: str | None = No
             })
         except Exception as exc:
             manifest["pages_failed"] += 1
-            manifest["errors"].append({
-                "source_url": category["url"],
-                "http_status": None,
-                "error_type": type(exc).__name__,
-                "error_message": str(exc),
-                "attempt_count": 1,
-            })
+            manifest["errors"].append(error_record(category["url"], exc))
             if isinstance(exc, SourceBlocked):
                 manifest["status"] = "blocked"
                 break

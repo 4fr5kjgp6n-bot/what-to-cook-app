@@ -2,13 +2,13 @@
 
 ## 可行性结论
 
-检查日期：2026-07-22（Europe/Dublin）。
+最近复查：2026-07-28（Europe/Dublin）。
 
 第一阶段可以进行小规模、低频的公开页面验证，但不应扩大为全站爬虫。
 
 - [robots.txt](https://www.lidl.ie/robots.txt) 未禁止本项目选定的 `/h/...` 食品分类页；它明确禁止了 `/q/search?id=*`、数字路径和部分 CDN 路径。
 - [公开条款入口](https://www.lidl.ie/c/terms-and-conditions/s10022774) 当前主要是活动与 Lidl Plus 条款索引；检查时没有发现针对选定公开分类页的自动采集或数据再利用禁令。
-- [Food & Drink](https://www.lidl.ie/c/food-drink/s10068374) 无需登录、Lidl Plus、门店或地区选择即可显示公开商品与参考价格。
+- [Food & Drink](https://www.lidl.ie/c/c1101) 和选定分类页无需登录、Lidl Plus、门店或地区选择即可显示公开商品与参考价格。
 - 页面是 Nuxt 服务端渲染，首屏商品记录位于 HTML 的 `script#__NUXT_DATA__`。其中包含商品 ID、名称、品牌、价格、包装、促销、Lidl Plus 标记、有效期和来源路径。
 - 页面同时公开了 `/q/api/search` 加载地址，但直接打开在检查环境中被客户端拦截。第一版不依赖该接口，只读取普通分类 HTML。
 - 未在分类页看到验证码；隐私页说明 reCAPTCHA 用于竞赛和订阅表单，不是本流程访问的页面。
@@ -23,7 +23,7 @@
 2. [Meat & Poultry](https://www.lidl.ie/h/meat-poultry/h10095752)
 3. [Cheese, Dairy & Eggs](https://www.lidl.ie/h/cheese-dairy-eggs/h10095761)
 
-硬限制：3 个分类页、100 个商品、单线程、页面间默认 3 秒延迟、每页失败最多重试 2 次并退避。403、429、验证码或明确阻止信号不重试。没有图片、库存、评论、登录数据、Lidl Plus 私有接口、门店或城市价格。
+硬限制：3 个分类页、100 个商品、单线程、robots 与首个分类页之间以及后续每次请求之间默认 3 秒延迟、每页失败最多重试 2 次并退避。403、429、验证码或明确阻止信号不重试。没有图片、库存、评论、登录数据、Lidl Plus 私有接口、门店或城市价格。
 
 ## 数据流
 
@@ -101,7 +101,7 @@ python3 -m http.server 4173 --directory admin/price-review
 1. 在仓库 Secrets 新增 `SUPABASE_DB_URL`（只连接测试项目）。
 2. 手动 Run workflow。
 3. `fetch_live=false` 只运行离线测试；`true` 才会抓三个页面并写数据库。
-4. 质量报告作为 14 天 artifact 保存；日志不输出连接串。
+4. 质量报告和不含页面正文的运行 manifest 作为 14 天 artifact 保存；即使任务失败也可查看状态、HTTP 状态和尝试次数，日志不输出连接串。
 
 停止方式：不要触发工作流，或在 Actions 中禁用该工作流。仓库没有定时器、Edge Function 或其他后台任务。
 
@@ -111,6 +111,6 @@ python3 -m http.server 4173 --directory admin/price-review
 
 每次批次生成 `quality-report.md`，包括页面、商品、价格、包装、促销、Lidl Plus、建议匹配、未匹配和审核数量，并列出最多 20 条人工可读样本。
 
-2026-07-22 的实际小样本已经写入测试 Supabase：3/3 页面成功，56 个商品、57 个候选、17 个规则建议、0 个自动批准。详细抽样见 [lidl-price-quality-report.md](lidl-price-quality-report.md)。
+2026-07-22 的首批小样本已经写入测试 Supabase：3/3 页面成功，56 个商品、57 个候选、17 个规则建议、0 个自动批准。2026-07-28 又做了一次不写库验证：3/3 页面成功，49 个商品、51 个候选、17 个规则建议、0 个自动批准。详细抽样和“已部署 / 仅验证”区别见 [lidl-price-quality-report.md](lidl-price-quality-report.md)。
 
 只有以下条件连续满足后才建议扩大：robots/条款没有新增限制；没有 403/429/验证码；三类页面多次手动运行结构稳定；包装和价格人工抽查正确；管理员批准流程与 App 视图权限测试通过。下一阶段仍需单独审批，不能自动增加国家、零售商、城市、门店或定时频率。
