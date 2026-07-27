@@ -30,12 +30,25 @@
   async function signIn() {
     baseUrl = $("supabase-url").value.trim().replace(/\/$/, "");
     apiKey = $("publishable-key").value.trim();
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    if (!baseUrl) throw new Error("请填写 Supabase URL");
+    try {
+      const url = new URL(baseUrl);
+      if (url.protocol !== "https:") throw new Error();
+    } catch {
+      throw new Error("Supabase URL 必须是有效的 https:// 地址");
+    }
+    if (!apiKey) throw new Error("请填写 Publishable / anon key");
+    if (!email) throw new Error("请填写管理员邮箱");
+    if (!password) throw new Error("请填写密码");
+
     const response = await fetch(`${baseUrl}/auth/v1/token?grant_type=password`, {
       method: "POST",
       headers: { apikey: apiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: $("email").value.trim(), password: $("password").value }),
+      body: JSON.stringify({ email, password }),
     });
-    const result = await response.json();
+    const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error_description || result.msg || "登录失败");
     accessToken = result.access_token;
     $("password").value = "";
