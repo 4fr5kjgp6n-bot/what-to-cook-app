@@ -211,7 +211,7 @@ class LidlPipelineTests(unittest.TestCase):
 class RetailMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.sql = (ROOT / "supabase" / "migrations" / "20260722135145_add_lidl_ie_price_pipeline.sql").read_text(encoding="utf-8").lower()
+        cls.sql = (ROOT / "supabase" / "migrations" / "20260722140834_add_lidl_ie_price_pipeline.sql").read_text(encoding="utf-8").lower()
 
     def test_raw_schema_is_not_granted_to_clients(self) -> None:
         self.assertIn("revoke all on schema retail_internal from public, anon, authenticated", self.sql)
