@@ -11,7 +11,7 @@ npm --prefix admin install
 npm --prefix admin run dev
 ```
 
-构建命令为 `npm --prefix admin run build`，生成的 `admin/dist/` 可部署到静态站点。建议内部域名再增加一层访问控制。
+构建命令为 `npm --prefix admin run build`，生成的 `admin/dist/` 可部署到静态站点。Cloudflare Pages 配置为：项目根目录 `admin/`、构建命令 `npm run build`、输出目录 `dist/`。生产与预览环境只配置 `VITE_SUPABASE_URL` 和 `VITE_SUPABASE_PUBLISHABLE_KEY`。
 
 ## 添加管理员
 
@@ -23,7 +23,7 @@ select id from auth.users where lower(email)=lower('admin@example.com')
 on conflict(user_id) do update set active=true;
 ```
 
-撤销时将该用户的 `active` 更新为 `false`。
+撤销时将该用户的 `active` 更新为 `false`。不要把密码写入 SQL、GitHub、文档或部署日志。
 
 ## 使用
 
@@ -47,3 +47,5 @@ npm --prefix admin run build
 ```
 
 部署前需手工创建一个管理员和一个普通 Auth 用户，完成一次登录、保存、通过、发布、隐藏及审计日志冒烟测试。
+
+Cloudflare Pages 使用 `admin/public/_redirects` 处理 SPA 刷新，使用 `admin/public/_headers` 设置浏览器安全响应头。回滚时在 Pages 的 Deployments 中将前一个成功版本设为 Production；数据库 migration 只前向修复，不回改已经执行的历史文件。

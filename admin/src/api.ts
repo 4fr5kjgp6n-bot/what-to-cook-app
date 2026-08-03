@@ -228,6 +228,8 @@ export async function save(d: Detail, user: string) {
         recipe_id: R.id,
         ingredient_id: v.ingredient_id,
         quantity_value: v.quantity_value,
+        quantity_min: v.quantity_min,
+        quantity_max: v.quantity_max,
         unit: v.unit,
         quantity_text: v.quantity_text,
         ingredient_role: v.ingredient_role,

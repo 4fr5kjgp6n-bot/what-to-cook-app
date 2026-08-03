@@ -762,10 +762,37 @@ function Editor({
                       <td>
                         <input
                           type="number"
+                          min="0"
+                          step="any"
+                          placeholder="单值"
                           value={v.quantity_value ?? ""}
                           onChange={(e) =>
                             updateIng(v.id, {
                               quantity_value: num(e.target.value),
+                            })
+                          }
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          placeholder="最小值"
+                          value={v.quantity_min ?? ""}
+                          onChange={(e) =>
+                            updateIng(v.id, {
+                              quantity_min: num(e.target.value),
+                            })
+                          }
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          placeholder="最大值"
+                          value={v.quantity_max ?? ""}
+                          onChange={(e) =>
+                            updateIng(v.id, {
+                              quantity_max: num(e.target.value),
                             })
                           }
                         />

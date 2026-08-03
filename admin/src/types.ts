@@ -1,4 +1,4 @@
-export type Status = "draft" | "review" | "approved" | "published" | "hidden";
+export type Status = "draft" | "review" | "published" | "hidden";
 export type Decision = "pending" | "accepted" | "rejected" | "further_review";
 export interface Issue {
   code: string;
